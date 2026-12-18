@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>KASANE</title>
+  <script>
+    (function () {
+      var L = ["he", "en", "ru", "ar"], h = document.documentElement;
+      var q = new URLSearchParams(location.search).get("lang"), s = null;
+      try { s = localStorage.getItem("siteLang"); } catch (e) {}
+      var nav = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""])
+        .map(function (x) { x = String(x).slice(0, 2).toLowerCase(); return x === "iw" ? "he" : x; })
+        .filter(function (x) { return L.indexOf(x) >= 0; })[0];
+      var l = [q, s, nav, "en"].filter(function (x) { return L.indexOf(x) >= 0; })[0];
+      if (q && L.indexOf(q) >= 0) try { localStorage.setItem("siteLang", q); } catch (e) {}
+      h.lang = l; h.dir = (l === "he" || l === "ar") ? "rtl" : "ltr";
+    })();
+  </script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261218a" />
+  <link rel="stylesheet" href="styles.css?v=20261218a" />
+</head>
+<body class="doc-page">
+  <a class="skip" href="#main" data-t="skip"></a>
+  <header class="doc-top">
+    <a class="mark" href="./" lang="en" dir="ltr">KASANE</a>
+    <div class="hdr-end">
+      <label class="sr-only" for="langTop" data-t="langLabel"></label>
+      <select class="lang" id="langTop"></select>
+      <a href="./" data-t="back"></a>
+    </div>
+  </header>
+  <main class="doc" id="main" tabindex="-1">
+    <h1 data-t="a11yTitle"></h1>
+    <p class="upd" id="upd"></p>
+    <p data-t="a11yIntro"></p>
+    <h2 data-t="a11yLevelH"></h2>
+    <p data-t="a11yLevel"></p>
+    <h2 data-t="a11yDoneH"></h2>
+    <ul id="done"></ul>
+    <h2 data-t="a11yLimitsH"></h2>
+    <p data-t="a11yLimits"></p>
+    <h2 data-t="a11yContactH"></h2>
+    <p id="contact"></p>
+  </main>
+  <script src="data.js?v=20261218a"></script>
+  <script src="i18n.js?v=20261218a"></script>
+  <script src="doc.js?v=20261218a"></script>
+</body>
+</html>
