@@ -125,14 +125,19 @@
     const tk = taken($("cDate").value, seating());
     if (tk.has(picked)) picked = 0;
     seatsEl.setAttribute("aria-label", t("counterLabel", { s: seating() }));
-    const W = 800, xs = [...Array(8)].map((_, i) => 70 + i * 94), order8 = I.rtl ? xs.slice().reverse() : xs;
-    let s = `<svg viewBox="0 0 ${W} 210" aria-hidden="false" focusable="false">
-      <rect class="bar" x="20" y="36" width="${W - 40}" height="44" rx="2"/><path class="bar-edge" d="M20 80H${W - 20}"/>`;
+    // wide: one straight counter with 8 seats; narrow screens: the counter in two runs of 4, so each seat stays a 44px+ target
+    const narrow = seatsEl.clientWidth < 560;
+    const pos = (i) => narrow ? [60 + (i % 4) * 93, i < 4 ? 100 : 255] : [70 + i * 94, 130];
+    const W = narrow ? 400 : 800, Hh = narrow ? 300 : 175, R = 27;
+    const bars = narrow ? `<rect class="bar" x="16" y="22" width="368" height="34" rx="2"/><path class="bar-edge" d="M16 56H384"/><rect class="bar" x="16" y="177" width="368" height="34" rx="2"/><path class="bar-edge" d="M16 211H384"/>`
+      : `<rect class="bar" x="20" y="36" width="${W - 40}" height="44" rx="2"/><path class="bar-edge" d="M20 80H${W - 20}"/>`;
+    let s = `<svg viewBox="0 0 ${W} ${Hh}">${bars}`;
     for (let i = 0; i < 8; i++) {
-      const n = i + 1, x = order8[i], isT = tk.has(n), isP = picked === n;
+      const slot = I.rtl ? (narrow ? (i < 4 ? 3 - i : 11 - i) : 7 - i) : i, [x, y] = pos(slot);
+      const n = i + 1, isT = tk.has(n), isP = picked === n;
       const st = t(isP ? "seatPicked" : isT ? "seatTaken" : "seatFree");
       s += `<g class="seat" role="radio" data-n="${n}" tabindex="-1" aria-checked="${isP}" aria-disabled="${isT}" aria-label="${esc(t("seatN", { n }))}, ${esc(st)}">
-        <circle class="focus" cx="${x}" cy="130" r="35"/><circle cx="${x}" cy="130" r="27"/><text x="${x}" y="130">${n}</text></g>`;
+        <circle class="focus" cx="${x}" cy="${y}" r="${R + 8}"/><circle cx="${x}" cy="${y}" r="${R}"/><text x="${x}" y="${y}">${n}</text></g>`;
     }
     s += `</svg>`;
     seatsEl.innerHTML = s;
@@ -170,6 +175,8 @@
   $("fDate").addEventListener("change", fillSeatSelect);
   $("fSeating").addEventListener("change", fillSeatSelect);
   drawSeats();
+  let sw = seatsEl.clientWidth;
+  window.addEventListener("resize", () => { if ((seatsEl.clientWidth < 560) !== (sw < 560)) drawSeats(); sw = seatsEl.clientWidth; });
 
   // ---------- form: counter seats or pickup → kasane.reservations (anon insert only) ----------
   function setMode(m) {

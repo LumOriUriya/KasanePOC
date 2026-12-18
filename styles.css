@@ -213,7 +213,7 @@ html[lang="ar"] .dish h3 { font-weight: 400; font-size: 26px; }
 .counter { padding-block: var(--rhythm); background: var(--stone-bg); }
 .counter-grid { display: grid; grid-template-columns: 5fr 7fr; gap: calc(var(--gut) * 3); align-items: center; }
 .c-ctl { display: flex; flex-wrap: wrap; gap: 22px 28px; margin-top: 34px; align-items: flex-end; }
-.seg { display: flex; gap: 0; }
+.seg, .f.seg { display: flex; flex-direction: row; flex-wrap: wrap; gap: 0; }
 .seg legend { font-size: 14px; color: var(--ink-soft); margin-bottom: 8px; padding: 0; }
 .seg label { position: relative; cursor: pointer; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
