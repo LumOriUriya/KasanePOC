@@ -31,8 +31,8 @@
   <link rel="preload" as="image" href="img/j1-1920.webp" imagesrcset="img/j1-1920.webp 1920w, img/j1-3840.webp 3840w" imagesizes="77vw" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="preload" as="image" href="img/j1-m960.webp" imagesrcset="img/j1-m960.webp 960w, img/j1-m1440.webp 1440w" imagesizes="100vw" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=20261218e" />
-  <link rel="stylesheet" href="styles.css?v=20261218e" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261218f" />
+  <link rel="stylesheet" href="styles.css?v=20261218f" />
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -98,7 +98,8 @@
 
     <!-- THE MENU -->
     <section class="menu" id="menu" aria-labelledby="hMenu">
-      <div class="wrap">
+      <div class="wrap menu-grid">
+        <div class="menu-main">
         <div class="sec-head">
           <h2 id="hMenu" data-t="menuH"></h2>
           <p class="lead" data-t="menuP"></p>
@@ -113,6 +114,13 @@
           <ul class="dishes" id="dishes"></ul>
         </div>
         <p class="vat" data-t="vat"></p>
+        </div>
+        <figure class="menu-pic" aria-hidden="true">
+          <img class="mp on" data-cat="maki" src="img/menu-maki-810.webp" srcset="img/menu-maki-810.webp 810w, img/menu-maki-1620.webp 1620w" sizes="(max-width: 900px) 0px, 40vw" alt="" width="1620" height="2160" loading="lazy" decoding="async" />
+          <img class="mp" data-cat="nigiri" src="img/menu-nigiri-810.webp" srcset="img/menu-nigiri-810.webp 810w, img/menu-nigiri-1620.webp 1620w" sizes="(max-width: 900px) 0px, 40vw" alt="" width="1620" height="2160" loading="lazy" decoding="async" />
+          <img class="mp" data-cat="omakase" src="img/menu-omakase-810.webp" srcset="img/menu-omakase-810.webp 810w, img/menu-omakase-1620.webp 1620w" sizes="(max-width: 900px) 0px, 40vw" alt="" width="1620" height="2160" loading="lazy" decoding="async" />
+          <img class="mp" data-cat="ramen" src="img/menu-ramen-810.webp" srcset="img/menu-ramen-810.webp 810w, img/menu-ramen-1620.webp 1620w" sizes="(max-width: 900px) 0px, 40vw" alt="" width="1620" height="2160" loading="lazy" decoding="async" />
+        </figure>
       </div>
     </section>
 
@@ -252,9 +260,9 @@
     </div>
   </dialog>
 
-  <script src="data.js?v=20261218e"></script>
-  <script src="i18n.js?v=20261218e"></script>
-  <script src="app.js?v=20261218e"></script>
-  <script src="film.js?v=20261218e"></script>
+  <script src="data.js?v=20261218f"></script>
+  <script src="i18n.js?v=20261218f"></script>
+  <script src="app.js?v=20261218f"></script>
+  <script src="film.js?v=20261218f"></script>
 </body>
 </html>

@@ -37,7 +37,7 @@
   const bySlug = (s) => dishes.find((d) => d.slug === s);
   function renderDishes() {
     const list = dishes.filter((d) => d.available !== false && d.category === cat).sort((a, b) => a.sort - b.sort);
-    $("dishes").innerHTML = list.map((d, i) => `<li class="dish${d.slug === "omakase-14" ? " feature" : ""}">
+    $("dishes").innerHTML = list.map((d) => `<li class="dish">
       <h3><button class="card-link" type="button" data-slug="${esc(d.slug)}">${txt(d.name)}</button></h3>
       <p>${txt(d.note)}</p>
       <div class="row"><span class="price"><bdi>${esc(money.format(d.price))}</bdi></span><span class="more" aria-hidden="true">${esc(t("details"))}</span></div>
@@ -47,6 +47,7 @@
   function selectTab(b, focus) {
     tabs.forEach((x) => { const on = x === b; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
     $("panel").setAttribute("aria-labelledby", b.id); cat = b.dataset.cat; renderDishes();
+    document.querySelectorAll(".menu-pic .mp").forEach((im) => { const on = im.dataset.cat === cat; if (on) im.loading = "eager"; im.classList.toggle("on", on); });
     if (focus) b.focus();
   }
   tabs.forEach((b) => b.addEventListener("click", () => selectTab(b)));
@@ -125,19 +126,28 @@
     const tk = taken($("cDate").value, seating());
     if (tk.has(picked)) picked = 0;
     seatsEl.setAttribute("aria-label", t("counterLabel", { s: seating() }));
-    // wide: one straight counter with 8 seats; narrow screens: the counter in two runs of 4, so each seat stays a 44px+ target
+    // stools under a light hinoki counter. Wide: one straight run of 8; narrow screens: two runs of 4 (each stool a 44px+ target)
     const narrow = seatsEl.clientWidth < 560;
-    const pos = (i) => narrow ? [60 + (i % 4) * 93, i < 4 ? 100 : 255] : [70 + i * 94, 130];
-    const W = narrow ? 400 : 800, Hh = narrow ? 300 : 175, R = 27;
-    const bars = narrow ? `<rect class="bar" x="16" y="22" width="368" height="34" rx="2"/><path class="bar-edge" d="M16 56H384"/><rect class="bar" x="16" y="177" width="368" height="34" rx="2"/><path class="bar-edge" d="M16 211H384"/>`
-      : `<rect class="bar" x="20" y="36" width="${W - 40}" height="44" rx="2"/><path class="bar-edge" d="M20 80H${W - 20}"/>`;
-    let s = `<svg viewBox="0 0 ${W} ${Hh}">${bars}`;
+    const W = narrow ? 400 : 800, R = narrow ? 25 : 31, Hh = narrow ? 372 : 228;
+    const runs = narrow ? [16, 202] : [24];                     // top of each counter run
+    const pos = (i) => narrow ? [56 + (i % 4) * 96, runs[i < 4 ? 0 : 1] + 92] : [62 + i * 96.5, runs[0] + 106];
+    const bar = (y, x0, x1) => `<rect class="bar-shadow" x="${x0 + 6}" y="${y + 44}" width="${x1 - x0 - 12}" height="10" rx="5"/>
+      <rect class="bar" x="${x0}" y="${y}" width="${x1 - x0}" height="44" rx="3" fill="url(#hinoki)"/>
+      <rect class="bar-top" x="${x0}" y="${y}" width="${x1 - x0}" height="9" rx="3"/>
+      <path class="bar-lip" d="M${x0 + 2} ${y + 43.5}H${x1 - 2}"/>`;
+    let s = `<svg viewBox="0 0 ${W} ${Hh}"><defs>
+      <linearGradient id="hinoki" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="#E3CFAE"/><stop offset=".35" stop-color="#D8C09A"/><stop offset=".7" stop-color="#DEC8A4"/><stop offset="1" stop-color="#D2B88F"/></linearGradient>
+      <pattern id="grain" width="120" height="44" patternUnits="userSpaceOnUse"><path d="M0 14 C30 11 60 17 120 13 M0 27 C40 30 80 24 120 28 M0 36 C35 34 70 38 120 35" fill="none" stroke="#B9996C" stroke-opacity=".28" stroke-width="1"/></pattern></defs>`;
+    runs.forEach((y) => { s += bar(y, 12, W - 12) + `<rect x="12" y="${y + 9}" width="${W - 24}" height="34" fill="url(#grain)"/>`; });
     for (let i = 0; i < 8; i++) {
       const slot = I.rtl ? (narrow ? (i < 4 ? 3 - i : 11 - i) : 7 - i) : i, [x, y] = pos(slot);
       const n = i + 1, isT = tk.has(n), isP = picked === n;
       const st = t(isP ? "seatPicked" : isT ? "seatTaken" : "seatFree");
       s += `<g class="seat" role="radio" data-n="${n}" tabindex="-1" aria-checked="${isP}" aria-disabled="${isT}" aria-label="${esc(t("seatN", { n }))}, ${esc(st)}">
-        <circle class="focus" cx="${x}" cy="${y}" r="${R + 8}"/><circle cx="${x}" cy="${y}" r="${R}"/><text x="${x}" y="${y}">${n}</text></g>`;
+        <circle class="focus" cx="${x}" cy="${y}" r="${R + 8}"/>
+        <path class="leg" d="M${x - 9} ${y + R - 2}L${x - R * .52} ${y + R * 2.2}M${x + 9} ${y + R - 2}L${x + R * .52} ${y + R * 2.2}M${x - R * .44} ${y + R * 1.68}H${x + R * .44}"/>
+        <circle class="top" cx="${x}" cy="${y}" r="${R}"/><circle class="cushion" cx="${x}" cy="${y}" r="${R - 6}"/>
+        <text x="${x}" y="${y}">${n}</text></g>`;
     }
     s += `</svg>`;
     seatsEl.innerHTML = s;
@@ -175,6 +185,8 @@
   $("fDate").addEventListener("change", fillSeatSelect);
   $("fSeating").addEventListener("change", fillSeatSelect);
   drawSeats();
+  // the other tabs' pictures load once the page is idle, so a tab swap is instant
+  window.addEventListener("load", () => setTimeout(() => document.querySelectorAll(".menu-pic .mp").forEach((im) => (im.loading = "eager")), 1500));
   let sw = seatsEl.clientWidth;
   window.addEventListener("resize", () => { if ((seatsEl.clientWidth < 560) !== (sw < 560)) drawSeats(); sw = seatsEl.clientWidth; });
 
