@@ -11,7 +11,7 @@
   const N = F.frames, rtl = I.rtl;
   const portrait = matchMedia("(max-aspect-ratio: 1/1)");
   let kind = portrait.matches ? "m" : "d";
-  const PER = 8, COLS = 4, NA = Math.ceil(N / PER), FW = { d: 1920, m: 960 }, FH = { d: 1080, m: 643 }, WIN = 2;
+  const PER = 8, COLS = 4, NA = Math.ceil(N / PER), FW = { d: 1920, m: 960 }, FH = { d: 1080, m: 614 }, WIN = 2;
   const blobs = { d: { k1: [], k2: [] }, m: { k1: [], k2: [] } }, bmps = { d: { k1: [], k2: [] }, m: { k1: [], k2: [] } };
   const url = (k, c, a) => `film/${k}/${c}_a${String(a).padStart(2, "0")}.webp`;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -106,6 +106,9 @@
       rect = { x: 0, y: Math.max(sb + 8, vh * 0.47 - h / 2), w, h };
       if (rect.y + h > vh - 150) rect.y = Math.max(sb, vh - 150 - h);
       plist.style.top = rect.y + h + 14 + "px";
+      // phone: the caption sits under the picture, measured from the text block's top
+      const tt = root.querySelector(".texts").getBoundingClientRect().top - stage.getBoundingClientRect().top;
+      side.style.setProperty("--capY", rect.y + h + 14 - tt + "px");
     }
     Object.assign(poster.style, { left: rect.x + "px", top: rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
     lines.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
@@ -119,11 +122,11 @@
   }
 
   // ---------- drawing: field, frame, still (crossfade), feathered edges ----------
-  let drawnKey = "", drawn = "", fieldNow = RICE, canvasLive = false;
+  let lastArgs = null, drawnKey = "", drawn = "", fieldNow = RICE, canvasLive = false;
   function feather(col) {
     const c = `rgb(${col[0]},${col[1]},${col[2]})`, c0 = `rgba(${col[0]},${col[1]},${col[2]},0)`;
-    const x = rect.x * dpr, y = rect.y * dpr, w = rect.w * dpr, h = rect.h * dpr, f = (kind === "m" ? 0.12 * h : 0.11 * h);
-    const g = (x0, y0, x1, y1) => { const gr = ctx.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, c); gr.addColorStop(0.35, `rgba(${col[0]},${col[1]},${col[2]},.55)`); gr.addColorStop(1, c0); return gr; };
+    const x = rect.x * dpr, y = rect.y * dpr, w = rect.w * dpr, h = rect.h * dpr, f = (kind === "m" ? 0.14 * h : 0.17 * h);
+    const g = (x0, y0, x1, y1) => { const gr = ctx.createLinearGradient(x0, y0, x1, y1); [[0, 1], [0.2, 0.86], [0.42, 0.55], [0.66, 0.22], [0.85, 0.06], [1, 0]].forEach(([o, al]) => gr.addColorStop(o, `rgba(${col[0]},${col[1]},${col[2]},${al})`)); return gr; };
     ctx.fillStyle = g(0, y, 0, y + f); ctx.fillRect(x, y, w, f);
     ctx.fillStyle = g(0, y + h, 0, y + h - f); ctx.fillRect(x, y + h - f, w, f);
     if (kind === "d") {
@@ -137,12 +140,14 @@
   function paint(c, f, k, a) {
     if (head.c !== c || ((head.f - 1) / PER | 0) !== ((f - 1) / PER | 0)) { head = { c, f }; want(); } else head.f = f;
     const ff = nearest(c, f), st = k ? stills[kind][k] : null, stOk = st && st.ok;
+    lastArgs = { c, f, k, a, ff, stOk: !!stOk };
     // at a hold whose exact frame is not decoded yet, the 4K still stands in at once
     const useStill = stOk && (a > 0 || ff !== f);
-    const alpha = stOk ? (ff !== f ? 1 : a) : 0;
+    // quantised so the last crossfade step is exactly 1 (0.996 would round to the same key and never finish)
+    const alpha = stOk ? (ff !== f || a >= 0.999 ? 1 : Math.floor(a * 50) / 50) : 0;
     if (!ff && !stOk) return false;
     const col = edge(c, ff || f); fieldNow = col;
-    const key = [kind, c, ff, k, useStill ? alpha.toFixed(2) : 0, vw, vh].join("|");
+    const key = [kind, c, ff, k, useStill ? alpha : 0, vw, vh].join("|");
     if (key === drawnKey && !dirty) return true;
     drawnKey = key; dirty = false; drawn = c + ":" + ff + (useStill && alpha >= 1 ? "+s" + k : "");
     ctx.fillStyle = `rgb(${col})`; ctx.fillRect(0, 0, cv.width, cv.height);
@@ -172,7 +177,8 @@
     const t = clamp(y, 0, total);
     for (let i = 0; i < segs.length; i++) { const g = segs[i]; if (t < g.s + g.len || i === segs.length - 1) return { i, p: clamp((t - g.s) / g.len) }; }
   }
-  stepBtns.forEach((b) => b.setAttribute("aria-label", I.t("stageN", { n: b.dataset.k, t: I.t("st" + b.dataset.k) + ", " + I.t("s" + b.dataset.k) })));
+  // the accessible name starts with the visible text ("01 Nori"), then says where it leads
+  stepBtns.forEach((b) => b.setAttribute("aria-label", `0${b.dataset.k} ${I.t("st" + b.dataset.k)}. ${I.t("stageN", { n: b.dataset.k, t: I.t("s" + b.dataset.k) })}`));
   root.querySelector(".steps").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (html.dataset.motion === "off") { document.querySelector(`#seq li[data-k="${b.dataset.k}"]`).scrollIntoView(); return; }
@@ -184,7 +190,7 @@
   let co = [];
   function mapPt(p) {
     if (kind === "d") return [rect.x + p[0] * rect.w, rect.y + p[1] * rect.h];
-    const x0 = 0.5 - 0.42; return [rect.x + ((p[0] - x0) / 0.84) * rect.w, rect.y + p[1] * rect.h];
+    const x0 = 0.5 - 0.44; return [rect.x + ((p[0] - x0) / 0.88) * rect.w, rect.y + p[1] * rect.h];
   }
   function buildCallouts() {
     const NS = "http://www.w3.org/2000/svg";
@@ -254,14 +260,14 @@
     return a < 1 && k;
   }
 
-  let sy = -1, running = false;
+  let sy = -1, running = false, fcount = 0;
   function frame(now) {
     if (!running) return;
     const target = window.scrollY - top0;
     if (sy < 0 || Math.abs(target - sy) > vh * 1.5) sy = target; // a jump lands at once instead of replaying the film
     sy += (target - sy) * 0.22;
     if (Math.abs(target - sy) < 0.5) sy = target;
-    render(locate(sy), now);
+    render(locate(sy), performance.now()); void now; fcount++;
     requestAnimationFrame(frame);
   }
   function start() { if (running || html.dataset.motion === "off") return; running = true; sy = -1; requestAnimationFrame(frame); }
@@ -298,6 +304,7 @@
     segs: () => segs.map((g) => ({ t: g.t, k: g.k, c: g.c, s: g.s + top0, len: g.len })), drawn: () => drawn,
     stillReady: (k) => !!(stills[kind][k] && stills[kind][k].ok), rect: () => Object.assign({}, rect),
     atlases: () => [blobs[kind].k1.filter(Boolean).length, blobs[kind].k2.filter(Boolean).length],
+    state: () => ({ drawnKey, dirty, lastArgs, fcount, running, still, sy: Math.round(sy), total: Math.round(total), top0, kind, inited }),
     chips: () => co.map((o) => (o.chip ? o.chip.getBoundingClientRect().toJSON() : null)),
   };
   init();

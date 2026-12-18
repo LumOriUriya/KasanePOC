@@ -4,7 +4,7 @@ import cv2, sys
 from PIL import Image, ImageFilter
 from concurrent.futures import ProcessPoolExecutor
 A = 'C:/Users/uriya/fb-reels/wa/sites/japanese/assets/'
-ZW = 0.84                                   # phone band: share of the frame width (keeps the whole nori / plate)
+ZW = 0.88                                   # phone band: share of the frame width (keeps the whole nori / plate)
 FOC = {'j1': .50, 'j2': .50, 'j3': .55}     # phone focal x per hold (brief)
 CLIPS = {'k1': ('j1', 'j2'), 'k2': ('j2', 'j3')}
 PER, COLS = 8, 4
