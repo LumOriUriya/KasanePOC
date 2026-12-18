@@ -98,13 +98,18 @@
   let vw = 0, vh = 0, dpr = 1, rect = { x: 0, y: 0, w: 1, h: 1 }, dirty = true;
   function place() {
     if (kind === "d") {
+      side.style.top = "";
       const w = Math.min(0.768 * vw, 0.84 * vh * 16 / 9), h = w * 9 / 16;
       let x = 0.655 * vw - 0.51 * w; if (rtl) x = vw - x - w;
       rect = { x, y: Math.max(64, (vh - h) / 2 + 0.02 * vh), w, h };
     } else {
-      const w = vw, h = w / F.band, sb = side.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
-      rect = { x: 0, y: Math.max(sb + 8, vh * 0.47 - h / 2), w, h };
-      if (rect.y + h > vh - 150) rect.y = Math.max(sb, vh - 150 - h);
+      // phone: headline, picture and caption/list as one group, centred in the screen under the header
+      const w = vw, h = w / F.band;
+      side.style.top = "76px";
+      const sideH = side.offsetHeight, listH = 120, groupH = sideH + 24 + h + listH;
+      const top = Math.max(76, 68 + (vh - 68 - groupH) / 2);
+      side.style.top = top + "px";
+      rect = { x: 0, y: top + sideH + 24, w, h };
       plist.style.top = rect.y + h + 14 + "px";
       // phone: the caption sits under the picture, measured from the text block's top
       const tt = root.querySelector(".texts").getBoundingClientRect().top - stage.getBoundingClientRect().top;
@@ -177,8 +182,8 @@
     const t = clamp(y, 0, total);
     for (let i = 0; i < segs.length; i++) { const g = segs[i]; if (t < g.s + g.len || i === segs.length - 1) return { i, p: clamp((t - g.s) / g.len) }; }
   }
-  // the accessible name starts with the visible text ("01 Nori"), then says where it leads
-  stepBtns.forEach((b) => b.setAttribute("aria-label", `0${b.dataset.k} ${I.t("st" + b.dataset.k)}. ${I.t("stageN", { n: b.dataset.k, t: I.t("s" + b.dataset.k) })}`));
+  // the accessible name is the visible text ("01 Nori") plus where it leads, in a screen-reader-only tail
+  stepBtns.forEach((b) => { const x = document.createElement("span"); x.className = "sr-only"; x.textContent = ", " + I.t("stageN", { n: b.dataset.k, t: I.t("s" + b.dataset.k) }); b.appendChild(x); });
   root.querySelector(".steps").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (html.dataset.motion === "off") { document.querySelector(`#seq li[data-k="${b.dataset.k}"]`).scrollIntoView(); return; }
