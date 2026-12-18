@@ -106,14 +106,14 @@
       // phone: headline, picture and caption/list as one group, centred in the screen under the header
       const w = vw, h = w / F.band;
       side.style.top = "76px";
-      const sideH = side.offsetHeight, listH = 120, groupH = sideH + 24 + h + listH;
-      const top = Math.max(76, 68 + (vh - 68 - groupH) / 2);
+      const sideH = side.offsetHeight, gap = 14, listH = plist.offsetHeight + 12, groupH = sideH + gap + h + listH;
+      const top = Math.max(76, 68 + (vh - 68 - groupH) * 0.42);
       side.style.top = top + "px";
-      rect = { x: 0, y: top + sideH + 24, w, h };
-      plist.style.top = rect.y + h + 14 + "px";
+      rect = { x: 0, y: top + sideH + gap, w, h };
+      plist.style.top = rect.y + h + 12 + "px";
       // phone: the caption sits under the picture, measured from the text block's top
       const tt = root.querySelector(".texts").getBoundingClientRect().top - stage.getBoundingClientRect().top;
-      side.style.setProperty("--capY", rect.y + h + 14 - tt + "px");
+      side.style.setProperty("--capY", rect.y + h + 12 - tt + "px");
     }
     Object.assign(poster.style, { insetInlineStart: (rtl ? vw - rect.x - rect.w : rect.x) + "px", top: rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
     lines.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
@@ -130,7 +130,7 @@
   let lastArgs = null, drawnKey = "", drawn = "", fieldNow = RICE, canvasLive = false;
   function feather(col) {
     const c = `rgb(${col[0]},${col[1]},${col[2]})`, c0 = `rgba(${col[0]},${col[1]},${col[2]},0)`;
-    const x = rect.x * dpr, y = rect.y * dpr, w = rect.w * dpr, h = rect.h * dpr, f = (kind === "m" ? 0.14 * h : 0.17 * h);
+    const x = rect.x * dpr, y = rect.y * dpr, w = rect.w * dpr, h = rect.h * dpr, f = (kind === "m" ? 0.08 * h : 0.17 * h);
     const g = (x0, y0, x1, y1) => { const gr = ctx.createLinearGradient(x0, y0, x1, y1); [[0, 1], [0.2, 0.86], [0.42, 0.55], [0.66, 0.22], [0.85, 0.06], [1, 0]].forEach(([o, al]) => gr.addColorStop(o, `rgba(${col[0]},${col[1]},${col[2]},${al})`)); return gr; };
     ctx.fillStyle = g(0, y, 0, y + f); ctx.fillRect(x, y, w, f);
     ctx.fillStyle = g(0, y + h, 0, y + h - f); ctx.fillRect(x, y + h - f, w, f);
