@@ -115,7 +115,7 @@
       const tt = root.querySelector(".texts").getBoundingClientRect().top - stage.getBoundingClientRect().top;
       side.style.setProperty("--capY", rect.y + h + 14 - tt + "px");
     }
-    Object.assign(poster.style, { left: rect.x + "px", top: rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
+    Object.assign(poster.style, { insetInlineStart: (rtl ? vw - rect.x - rect.w : rect.x) + "px", top: rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
     lines.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
   }
   function size() {
@@ -282,7 +282,7 @@
   let inited = false;
   function init() {
     if (html.dataset.motion === "off") return;
-    size(); hold1Start = performance.now();
+    size(); hold1Start = performance.now(); stage.classList.add("ready");
     if (!inited) {
       inited = true;
       // frames and stills start after window.load, so the poster (LCP) goes first
