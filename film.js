@@ -1,6 +1,7 @@
 // KASANE scroll film: a roll built layer by layer. nori (hold 1) → k1 → rice and fillings (hold 2, callouts) → k2 → plated roll on marble (hold 3).
 // One pinned canvas. Frames come from 8-frame sprite atlases decoded near the playhead (createImageBitmap, ±2 atlases).
-// At each hold the 4K still is drawn over the last frame with a 200 ms crossfade. The frame is placed beside the text column
+// At each hold the last frame crossfades into a living loop (<video>, AI video image-to-video from the 4K still, start = end = the still),
+// drawn on the canvas every frame so the scene keeps moving while the visitor reads. The 4K still is the fallback (autoplay blocked, not loaded yet). The frame is placed beside the text column
 // and its edges are feathered into the field colour measured from the frame border, so white seamless and marble both melt into the page.
 (function () {
   const F = window.FILM, I = window.I18N, html = document.documentElement;
@@ -11,7 +12,9 @@
   const N = F.frames, rtl = I.rtl;
   const portrait = matchMedia("(max-aspect-ratio: 1/1)");
   let kind = portrait.matches ? "m" : "d";
-  const PER = 8, COLS = 4, NA = Math.ceil(N / PER), FW = { d: 1920, m: 960 }, FH = { d: 1080, m: 614 }, WIN = 2;
+  const PER = 8, COLS = 4, NA = Math.ceil(N / PER), FW = { d: 1920, m: 960 }, FH = { d: 1080, m: 614 };
+  // decode window in atlases: a few behind the playhead, more ahead in the scroll direction (a full 1920 clip decoded = ~1 GB, too much)
+  const BACK = { d: 1, m: 2 }, AHEAD = { d: 5, m: 8 };
   const blobs = { d: { k1: [], k2: [] }, m: { k1: [], k2: [] } }, bmps = { d: { k1: [], k2: [] }, m: { k1: [], k2: [] } };
   const url = (k, c, a) => `film/${k}/${c}_a${String(a).padStart(2, "0")}.webp`;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -59,12 +62,14 @@
     for (let a = 0; a < NA; a++) { if (blobs[kind].k1[a]) k1Done++; else queue.push({ k: kind, c: "k1", a }); }
     progress(); pump();
   }
-  let head = { c: "k1", f: 1 };
+  let head = { c: "k1", f: 1 }, dir = 1;
   function want() {
     const keep = new Set(), ac = (head.f - 1) / PER | 0;
-    for (let a = ac - WIN; a <= ac + WIN; a++) if (a >= 0 && a < NA) keep.add(head.c + a);
-    if (head.c === "k1" && ac >= NA - 3) keep.add("k2" + 0);
-    if (head.c === "k2" && ac <= 2) keep.add("k1" + (NA - 1));
+    const lo = dir >= 0 ? BACK[kind] : AHEAD[kind], hi = dir >= 0 ? AHEAD[kind] : BACK[kind];
+    for (let a = ac - lo; a <= ac + hi; a++) if (a >= 0 && a < NA) keep.add(head.c + a);
+    // across a hold: the next clip's first atlases (forward) or the previous clip's last ones (backward)
+    if (head.c === "k1" && ac + hi >= NA) for (let a = 0; a <= ac + hi - NA; a++) keep.add("k2" + a);
+    if (head.c === "k2" && ac - lo < 0) for (let a = NA + (ac - lo); a < NA; a++) keep.add("k1" + a);
     for (const c of ["k1", "k2"]) for (let a = 0; a < NA; a++) {
       const B = bmps[kind][c];
       if (keep.has(c + a)) {
@@ -93,6 +98,36 @@
       (im.decode ? im.decode() : new Promise((r) => (im.onload = r))).then(() => { s.ok = true; dirty = true; }, () => { im.onload = () => { s.ok = true; dirty = true; }; });
     });
   }
+
+  // ---------- the living loops at the holds (muted, inline, looped; one plays at a time) ----------
+  const loops = { d: [], m: [] }, vis = root.querySelector(".vis");
+  function loopVid(n) {
+    let v = loops[kind][n];
+    if (v) return v;
+    v = document.createElement("video");
+    v.className = "loopv"; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.autoplay = false;
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.setAttribute("tabindex", "-1");
+    v.preload = "auto"; v.disablePictureInPicture = true;
+    const sfx = kind === "m" ? "m" : "d";
+    v.innerHTML = `<source src="film/v/L${n}-${sfx}.webm" type="video/webm"><source src="film/v/L${n}-${sfx}.mp4" type="video/mp4">`;
+    v.addEventListener("playing", () => { dirty = true; });
+    vis.appendChild(v); loops[kind][n] = v;
+    return v;
+  }
+  const vLive = (v) => v && !v.paused && v.readyState >= 2 && v.currentTime > 0;
+  let playing = 0, vOn = 0;
+  function holdVideo(k) {
+    if (k === playing) return;
+    if (playing && loops[kind][playing]) loops[kind][playing].pause();
+    playing = k; vOn = 0;
+    if (!k) return;
+    const v = loopVid(k);
+    try { v.currentTime = 0; } catch (e) {}
+    const p = v.play(); if (p && p.catch) p.catch(() => {}); // blocked autoplay (iOS Low Power): the 4K still stays
+    // a loop whose download stalled behind the frame atlases gets one fresh request
+    clearTimeout(kick); kick = setTimeout(() => { if (playing === k && v.readyState < 2) { v.load(); const q = v.play(); if (q && q.catch) q.catch(() => {}); } }, 1500);
+  }
+  let kick = 0;
 
   // ---------- geometry: the picture rect (desktop: beside the text column; phone: a full-width band under the headline) ----------
   let vw = 0, vh = 0, dpr = 1, rect = { x: 0, y: 0, w: 1, h: 1 }, dirty = true;
@@ -145,23 +180,28 @@
   function paint(c, f, k, a) {
     if (head.c !== c || ((head.f - 1) / PER | 0) !== ((f - 1) / PER | 0)) { head = { c, f }; want(); } else head.f = f;
     const ff = nearest(c, f), st = k ? stills[kind][k] : null, stOk = st && st.ok;
-    lastArgs = { c, f, k, a, ff, stOk: !!stOk };
+    const v = k ? loops[kind][k] : null, vOk = k && playing === k && vLive(v);
+    if (vOk && !vOn) vOn = performance.now();
+    const av = vOk ? 1 - Math.pow(1 - clamp((performance.now() - vOn) / 450), 3) : 0;
+    lastArgs = { c, f, k, a, ff, stOk: !!stOk, vOk: !!vOk };
     // at a hold whose exact frame is not decoded yet, the 4K still stands in at once
     const useStill = stOk && (a > 0 || ff !== f);
     // quantised so the last crossfade step is exactly 1 (0.996 would round to the same key and never finish)
     const alpha = stOk ? (ff !== f || a >= 0.999 ? 1 : Math.floor(a * 50) / 50) : 0;
-    if (!ff && !stOk) return false;
+    if (!ff && !stOk && !vOk) return false;
     const col = edge(c, ff || f); fieldNow = col;
-    const key = [kind, c, ff, k, useStill ? alpha : 0, vw, vh].join("|");
+    const vk = vOk ? Math.floor(av * 50) / 50 + "@" + v.currentTime.toFixed(3) : 0;
+    const key = [kind, c, ff, k, useStill ? alpha : 0, vk, vw, vh].join("|");
     if (key === drawnKey && !dirty) return true;
-    drawnKey = key; dirty = false; drawn = c + ":" + ff + (useStill && alpha >= 1 ? "+s" + k : "");
+    drawnKey = key; dirty = false; drawn = c + ":" + ff + (vOk && av >= 1 ? "+v" + k : useStill && alpha >= 1 ? "+s" + k : "");
     ctx.fillStyle = `rgb(${col})`; ctx.fillRect(0, 0, cv.width, cv.height);
     const X = rect.x * dpr, Y = rect.y * dpr, W = rect.w * dpr, H = rect.h * dpr;
     if (ff) {
       const im = bmps[kind][c][(ff - 1) / PER | 0], j = (ff - 1) % PER, fw = FW[kind], fh = FH[kind];
       ctx.drawImage(im, (j % COLS) * fw, (j / COLS | 0) * fh, fw, fh, X, Y, W, H);
     }
-    if (useStill && alpha > 0) { ctx.globalAlpha = alpha; ctx.drawImage(st.im, X, Y, W, H); ctx.globalAlpha = 1; }
+    if (useStill && alpha > 0 && !(vOk && av >= 1)) { ctx.globalAlpha = alpha; ctx.drawImage(st.im, X, Y, W, H); ctx.globalAlpha = 1; }
+    if (vOk && av > 0) { ctx.globalAlpha = av; ctx.drawImage(v, X, Y, W, H); ctx.globalAlpha = 1; }
     feather(col);
     if (!canvasLive) { canvasLive = true; poster.classList.add("gone"); }
     return true;
@@ -230,6 +270,7 @@
     if (g.t === "hold") { k = txt = g.k; c = g.k === 3 ? "k2" : "k1"; f = g.k === 1 ? 1 : N; }
     else { c = g.c; f = 1 + Math.round(ss(p) * (N - 1)); }
     if (k !== still.k) still = { k, t0: now };
+    holdVideo(k);
     const a = k ? 1 - Math.pow(1 - clamp((now - still.t0) / 200), 3) : 0;
     paint(c, f, k, a);
     // chrome follows the backdrop: rice white → warm stone across the marble cut in k2
@@ -265,18 +306,21 @@
     return a < 1 && k;
   }
 
-  let sy = -1, running = false, fcount = 0;
-  function frame(now) {
+  let sy = -1, running = false, fcount = 0, lastT = 0;
+  function frame() {
     if (!running) return;
+    const now = performance.now(), dt = Math.min(64, lastT ? now - lastT : 16); lastT = now;
     const target = window.scrollY - top0;
     if (sy < 0 || Math.abs(target - sy) > vh * 1.5) sy = target; // a jump lands at once instead of replaying the film
-    sy += (target - sy) * 0.22;
+    // time-based glide toward the scroll target (same feel at 60 and 120 Hz): a wheel notch becomes a short ease, never a jump
+    if (Math.abs(target - sy) > 0.5) dir = target > sy ? 1 : -1;
+    sy += (target - sy) * (1 - Math.exp(-dt / 140));
     if (Math.abs(target - sy) < 0.5) sy = target;
-    render(locate(sy), performance.now()); void now; fcount++;
+    render(locate(sy), now); fcount++;
     requestAnimationFrame(frame);
   }
-  function start() { if (running || html.dataset.motion === "off") return; running = true; sy = -1; requestAnimationFrame(frame); }
-  function stop() { running = false; }
+  function start() { if (running || html.dataset.motion === "off") return; running = true; sy = -1; lastT = 0; requestAnimationFrame(frame); }
+  function stop() { running = false; lastT = 0; holdVideo(0); }
   new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())), { rootMargin: "200px 0px" }).observe(root);
 
   let inited = false;
@@ -286,7 +330,8 @@
     if (!inited) {
       inited = true;
       // frames and stills start after window.load, so the poster (LCP) goes first
-      const go = () => { loadStills(); phase1(); };
+      loopVid(1); // the hero loop loads with the page so the scene moves at once
+      const go = () => { loadStills(); phase1(); loopVid(2); loopVid(3); };
       if (document.readyState === "complete") go(); else window.addEventListener("load", go, { once: true });
     } else { loadStills(); phase1(); }
     render(locate(window.scrollY - top0), performance.now());
@@ -297,7 +342,7 @@
     rt = setTimeout(() => {
       if (html.dataset.motion === "off") return;
       const k = portrait.matches ? "m" : "d";
-      if (k !== kind) { kind = k; p2kind = ""; loader.classList.remove("done"); loadStills(); phase1(); }
+      if (k !== kind) { holdVideo(0); kind = k; p2kind = ""; loader.classList.remove("done"); loadStills(); phase1(); [1, 2, 3].forEach(loopVid); }
       size(); shown = ""; render(locate(window.scrollY - top0), performance.now());
     }, 120);
   });
@@ -307,6 +352,7 @@
   // test hook (read-only)
   window.KASANE_FILM = {
     segs: () => segs.map((g) => ({ t: g.t, k: g.k, c: g.c, s: g.s + top0, len: g.len })), drawn: () => drawn,
+    video: () => { const v = loops[kind][playing]; return v ? { k: playing, t: v.currentTime, paused: v.paused, rs: v.readyState, src: v.currentSrc } : null; },
     stillReady: (k) => !!(stills[kind][k] && stills[kind][k].ok), rect: () => Object.assign({}, rect),
     atlases: () => [blobs[kind].k1.filter(Boolean).length, blobs[kind].k2.filter(Boolean).length],
     state: () => ({ drawnKey, dirty, lastArgs, fcount, running, still, sy: Math.round(sy), total: Math.round(total), top0, kind, inited }),

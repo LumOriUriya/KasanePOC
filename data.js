@@ -15,12 +15,12 @@ window.MENU = [{"slug": "salmon-avocado","category": "maki","sort": 1,"price": 4
 
 // Scroll film: two clips of 121 frames (24 fps), packed 8 per atlas. film/d = 1920x1080 frames, film/m = 960x614 phone bands
 // (88% of the frame width around the focal point: j1 50%, j2 50%, j3 55%).
-// Timeline (vh of scroll): hold1, k1, hold2 (callouts), k2, hold3. The section is 420vh desktop / 360vh phone.
+// Timeline (vh of scroll): hold1, k1, hold2 (callouts), k2, hold3. Holds are short (each plays a living loop, film/v/L1-3); most of the 420vh desktop / 360vh phone is moving footage.
 // edge: per-frame colour of the frame border (median per side, darkest side dropped, smoothed over 13 frames) (hex, 6 chars per frame). The canvas fills the field with it and
 // feathers the frame edges into it, so the white seamless and the marble both melt into the page.
 window.FILM = {
   frames: 121,
-  hold: { d: [45, 85, 45], m: [35, 70, 35] },
+  hold: { d: [25, 55, 28], m: [22, 50, 25] },
   band: 960 / 614,
   // callouts at hold 2, in frame fractions: anchor on the ingredient, then the label point (chip above/below it)
   callouts: [
