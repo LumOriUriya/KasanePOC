@@ -111,6 +111,11 @@
     const sfx = kind === "m" ? "m" : "d";
     v.innerHTML = `<source src="film/v/L${n}-${sfx}.webm" type="video/webm"><source src="film/v/L${n}-${sfx}.mp4" type="video/mp4">`;
     v.addEventListener("playing", () => { dirty = true; });
+    // a loop must never stop on its last frame (a cold, not-yet-seekable file can end instead of looping)
+    const again = () => { if (playing === n && kind === v.dataset.kind && html.dataset.motion !== "off") { try { v.currentTime = 0; } catch (e) {} const q = v.play(); if (q && q.catch) q.catch(() => {}); } };
+    v.addEventListener("ended", again);
+    v.addEventListener("pause", () => { if (v.currentTime >= v.duration - 0.1) again(); });
+    v.dataset.kind = kind;
     vis.appendChild(v); loops[kind][n] = v;
     return v;
   }
