@@ -109,7 +109,9 @@
     v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.setAttribute("tabindex", "-1");
     v.preload = "auto"; v.disablePictureInPicture = true;
     const sfx = kind === "m" ? "m" : "d";
-    v.innerHTML = `<source src="film/v/L${n}-${sfx}.webm?v=2" type="video/webm"><source src="film/v/L${n}-${sfx}.mp4?v=2" type="video/mp4">`;
+    // hold 1 (the hero) plays the whole film as one continuous video: nori → rice and fillings → rolled, cut and plated, looping back
+    if (n === 1) { v.innerHTML = `<source src="film/v/hero-${sfx}.mp4?v=1" type="video/mp4">`; v.poster = `film/v/hero-${sfx}.jpg`; v.dataset.hero = "1"; }
+    else v.innerHTML = `<source src="film/v/L${n}-${sfx}.webm?v=2" type="video/webm"><source src="film/v/L${n}-${sfx}.mp4?v=2" type="video/mp4">`;
     v.addEventListener("playing", () => { dirty = true; });
     // a loop must never stop on its last frame (a cold, not-yet-seekable file can end instead of looping)
     const again = () => { if (playing === n && kind === v.dataset.kind && html.dataset.motion !== "off") { try { v.currentTime = 0; } catch (e) {} const q = v.play(); if (q && q.catch) q.catch(() => {}); } };
