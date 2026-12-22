@@ -1,4 +1,4 @@
-// Hero film helpers (2026-12-20). The hero plays the full product film as one muted, looping video from the first second.
+// Hero video helpers (2026-12-22). The hero is a plain muted, looping video that autoplays from the first second.
 // 1) Autoplay blocked (iOS Low Power, data saver): the first touch, click or key starts the hero video.
 // 2) Reduced motion / motion switched off: the first still shows a play button that turns motion on and returns to the hero.
 // Pausing stays with the site's own motion switch (#motionBtn), which stops the film and its videos (WCAG 2.2.2).

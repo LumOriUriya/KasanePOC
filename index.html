@@ -28,11 +28,11 @@
       document.head.appendChild(k);
     })();
   </script>
-  <link rel="preload" as="image" href="img/j1-1920.webp" imagesrcset="img/j1-1920.webp 1920w, img/j1-3840.webp 3840w" imagesizes="77vw" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
-  <link rel="preload" as="image" href="img/j1-m960.webp" imagesrcset="img/j1-m960.webp 960w, img/j1-m1440.webp 1440w" imagesizes="100vw" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/j1-1920.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/j1-m960.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="fonts/fonts.css?v=20261219a" />
-  <link rel="stylesheet" href="styles.css?v=20261220hero" />
+  <link rel="stylesheet" href="styles.css?v=20261222a" />
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -55,44 +55,25 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- THE FILM: a roll built layer by layer, scrubbed by scroll -->
+    <!-- THE FILM: a roll built layer by layer, three stages in a normal section sequence, each a plain looping video with its text -->
     <section class="film" id="film" aria-labelledby="h1">
-      <div class="stage" id="stage">
-        <div class="vis" aria-hidden="true">
-          <img class="poster" id="poster" src="img/j1-1920.webp" srcset="img/j1-1920.webp 1920w, img/j1-3840.webp 3840w" sizes="77vw" alt="" fetchpriority="high" width="3840" height="2160" />
-          <canvas class="frames" id="frames"></canvas>
-          <svg class="lines" id="lines"></svg>
-          <div class="chips" id="chips"></div>
-          <div class="loader" id="loader"><span class="ld-n" id="ldN">000</span><span class="ld-line"><i id="ldBar"></i></span></div>
-        </div>
-        <div class="side" id="side">
-          <nav class="steps" id="steps" data-ta="aria-label:stagesNav" aria-label="Film stages">
-            <ol>
-              <li><button type="button" data-k="1"><span class="n" lang="en" dir="ltr">01</span> <span class="nm" data-t="st1"></span></button></li>
-              <li><button type="button" data-k="2"><span class="n" lang="en" dir="ltr">02</span> <span class="nm" data-t="st2"></span></button></li>
-              <li><button type="button" data-k="3"><span class="n" lang="en" dir="ltr">03</span> <span class="nm" data-t="st3"></span></button></li>
-            </ol>
-          </nav>
-          <div class="texts" aria-hidden="true">
-            <p class="stxt on" data-k="1"><span class="hl" data-w="s1"></span><span class="cap" data-t="s1c"></span></p>
-            <p class="stxt" data-k="2"><span class="hl" data-w="s2"></span><span class="cap" data-t="s2c"></span></p>
-            <p class="stxt" data-k="3"><span class="hl" data-w="s3"></span><span class="cap" data-t="s3c"></span></p>
-          </div>
-        </div>
-        <ul class="plist" id="plist" aria-hidden="true">
-          <li data-t="cRice"></li><li data-t="cCucumber"></li><li data-t="cSalmon"></li><li data-t="cAvocado"></li>
-        </ul>
+      <div class="steps-wrap">
+        <nav class="steps" id="steps" data-ta="aria-label:stagesNav" aria-label="Film stages">
+          <ol>
+            <li><button type="button" data-k="1"><span class="n" lang="en" dir="ltr">01</span> <span class="nm" data-t="st1"></span></button></li>
+            <li><button type="button" data-k="2"><span class="n" lang="en" dir="ltr">02</span> <span class="nm" data-t="st2"></span></button></li>
+            <li><button type="button" data-k="3"><span class="n" lang="en" dir="ltr">03</span> <span class="nm" data-t="st3"></span></button></li>
+          </ol>
+        </nav>
       </div>
-
-      <!-- the same three stages as text (screen readers; and the visible sequence when motion is off) -->
       <ol class="seq" id="seq">
-        <li data-k="1"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/j1-m960.webp 960w, img/j1-m1440.webp 1440w" sizes="100vw" /><img src="img/j1-1920.webp" srcset="img/j1-1920.webp 1920w, img/j1-3840.webp 3840w" sizes="(max-width: 900px) 100vw, 60vw" data-ta="alt:a1" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><p class="seq-n"><span lang="en" dir="ltr">01</span> <span data-t="st1"></span></p><h1 id="h1" data-t="s1"></h1><p data-t="s1c"></p></div></li>
-        <li data-k="2"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/j2-m960.webp 960w, img/j2-m1440.webp 1440w" sizes="100vw" /><img src="img/j2-1920.webp" srcset="img/j2-1920.webp 1920w, img/j2-3840.webp 3840w" sizes="(max-width: 900px) 100vw, 60vw" data-ta="alt:a2" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><p class="seq-n"><span lang="en" dir="ltr">02</span> <span data-t="st2"></span></p><h2 data-t="s2"></h2><p data-t="s2c"></p>
+        <li data-k="1" id="stage1"><figure class="k-media" data-ta="aria-label:a1" role="img" aria-label=""><video class="k-v" data-vp data-q="(max-aspect-ratio: 1/1)" data-poster-d="img/j1-1920.webp" data-poster-m="img/j1-m960.webp" muted loop playsinline autoplay preload="auto" data-hero="1" poster="img/j1-1920.webp" aria-hidden="true" tabindex="-1" width="1440" height="810"><source media="(max-aspect-ratio: 1/1)" src="video/hero-m.mp4" type="video/mp4" /><source src="video/hero-d.mp4" type="video/mp4" /></video><script>(function(v){if(matchMedia("(max-aspect-ratio: 1/1)").matches)v.poster=v.dataset.posterM;if(document.documentElement.dataset.motion==="off"){v.removeAttribute("autoplay");v.autoplay=false;v.preload="none";}})(document.currentScript.previousElementSibling);</script></figure>
+          <div class="seq-t"><p class="seq-n"><span lang="en" dir="ltr">01</span> <span data-t="st1"></span></p><h1 id="h1" class="hl" data-t="s1"></h1><p class="cap" data-t="s1c"></p></div></li>
+        <li data-k="2" id="stage2"><figure class="k-media" data-ta="aria-label:a2" role="img" aria-label=""><video class="k-v" data-vp data-q="(max-aspect-ratio: 1/1)" data-poster-d="img/j2-1920.webp" data-poster-m="img/j2-m960.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" width="1440" height="810"><source media="(max-aspect-ratio: 1/1)" src="video/h2-m.mp4" type="video/mp4" /><source src="video/h2-d.mp4" type="video/mp4" /></video><div class="callouts" id="callouts" aria-hidden="true"></div></figure>
+          <div class="seq-t"><p class="seq-n"><span lang="en" dir="ltr">02</span> <span data-t="st2"></span></p><h2 class="hl" data-t="s2"></h2><p class="cap" data-t="s2c"></p>
             <h3 data-t="calloutsH"></h3><ul class="seq-list"><li data-t="cRice"></li><li data-t="cCucumber"></li><li data-t="cSalmon"></li><li data-t="cAvocado"></li></ul></div></li>
-        <li data-k="3"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/j3-m960.webp 960w, img/j3-m1440.webp 1440w" sizes="100vw" /><img src="img/j3-1920.webp" srcset="img/j3-1920.webp 1920w, img/j3-3840.webp 3840w" sizes="(max-width: 900px) 100vw, 60vw" data-ta="alt:a3" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><p class="seq-n"><span lang="en" dir="ltr">03</span> <span data-t="st3"></span></p><h2 data-t="s3"></h2><p data-t="s3c"></p></div></li>
+        <li data-k="3" id="stage3"><figure class="k-media" data-ta="aria-label:a3" role="img" aria-label=""><video class="k-v" data-vp data-q="(max-aspect-ratio: 1/1)" data-poster-d="img/j3-1920.webp" data-poster-m="img/j3-m960.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" width="1440" height="810"><source media="(max-aspect-ratio: 1/1)" src="video/h3-m.mp4" type="video/mp4" /><source src="video/h3-d.mp4" type="video/mp4" /></video></figure>
+          <div class="seq-t"><p class="seq-n"><span lang="en" dir="ltr">03</span> <span data-t="st3"></span></p><h2 class="hl" data-t="s3"></h2><p class="cap" data-t="s3c"></p></div></li>
       </ol>
     </section>
 
@@ -262,8 +243,9 @@
 
   <script src="data.js?v=20261219a"></script>
   <script src="i18n.js?v=20261219a"></script>
-  <script src="app.js?v=20261219a"></script>
-  <script src="film.js?v=20261220hero"></script>
-  <script src="heroplay.js?v=1"></script>
+  <script src="app.js?v=20261222a"></script>
+  <script src="vplay.js?v=20261222a"></script>
+  <script src="chapters.js?v=20261222a"></script>
+  <script src="heroplay.js?v=2"></script>
 </body>
 </html>

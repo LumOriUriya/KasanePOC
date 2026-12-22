@@ -79,34 +79,38 @@ select.lang option { color: var(--ink); background: #fff; }
 }
 @media (max-width: 560px) { .hdr-end { gap: 8px; } .hdr-cta { display: none; } .mark { font-size: 17px; letter-spacing: .26em !important; } }
 
-/* ---------- the film ---------- */
-.film { position: relative; height: 420vh; background: rgb(var(--field)); }
-@media (max-aspect-ratio: 1/1) { .film { height: 360vh; } }
-.stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; background: rgb(var(--field)); }
-.vis, .frames, .lines, .chips { position: absolute; inset: 0; width: 100%; height: 100%; }
-.frames { display: block; }
-/* the living loops are drawn on the canvas; the elements themselves stay invisible */
-.loopv { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-/* the poster sits exactly where film.js places the frame (same formula), so nothing moves when the script runs */
-.poster { --pw: min(76.8vw, 149.33vh); position: absolute; inset-inline-start: calc(65.5vw - .51 * var(--pw)); top: max(64px, calc((100vh - var(--pw) * .5625) / 2 + 2vh)); width: var(--pw); height: calc(var(--pw) * .5625); object-fit: cover; transition: opacity .3s ease-out;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 17%, #000 83%, transparent);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 17%, #000 83%, transparent); mask-composite: intersect; }
-.poster.gone { opacity: 0; }
-.lines { pointer-events: none; overflow: visible; }
-.lines g { opacity: 0; transition: opacity .25s ease-out; }
-.lines .ln { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+/* ---------- the film: three stages in a normal section sequence, each a plain looping video with its text ---------- */
+.film { position: relative; background: var(--rice); overflow-x: clip; }
+.seq { list-style: none; margin: 0; padding: 0; }
+.seq > li { position: relative; height: 100vh; height: 100svh; min-height: 600px; --f: 250 249 249; background: rgb(var(--f)); }
+.seq > li[data-k="2"] { --f: 248 246 247; }
+.seq > li[data-k="3"] { --f: 220 217 218; }
+/* the picture sits beside the text column; its edges are feathered into the stage's field colour */
+.k-media { --pw: min(76.8vw, 149.33vh); position: absolute; margin: 0; inset-inline-start: calc(65.5vw - .51 * var(--pw)); top: max(64px, calc((100% - var(--pw) * .5625) / 2 + 2vh)); width: var(--pw); height: calc(var(--pw) * .5625); }
+.k-v { display: block; width: 100%; height: 100%; object-fit: cover; background: rgb(var(--f));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 17%, #000 83%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 17%, #000 83%, transparent); mask-composite: intersect; }
+/* callouts (stage 2): ink lines from the ingredient to a label, drawn when the stage comes into view */
+.callouts { position: absolute; inset: 0; pointer-events: none; }
+.callouts .lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lines g { opacity: 0; transition: opacity .25s ease-out calc(.35s + var(--i) * .22s); }
+.lines .ln { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset .7s var(--ease) calc(.35s + var(--i) * .22s); }
 .lines .dot { fill: var(--salmon); }
-.lines .ring { fill: none; stroke: var(--ink); stroke-width: 1; }
-.chips { pointer-events: none; }
-.chip { position: absolute; max-width: 230px; padding: 5px 9px; background: rgb(250 250 247 / .94); color: var(--ink); font-size: 13.5px; line-height: 1.35; border-radius: 2px; box-shadow: 0 0 0 1px rgba(20, 20, 20, .1); opacity: 0; transition: opacity .3s ease-out, transform .3s var(--ease); }
-.chip.above { transform: translateY(calc(-100% - 6px)); }
-.chip.below { transform: translateY(14px); }
-.chip.above.on { transform: translateY(calc(-100% - 10px)); }
-.chip.below.on { transform: translateY(10px); }
-.chip.on { opacity: 1; }
-
-.side { position: absolute; inset-inline-start: var(--side); top: 68px; bottom: 0; width: 24vw; display: flex; flex-direction: column; justify-content: center; gap: 7vh; z-index: 2; }
-.steps ol { display: flex; flex-direction: column; gap: 2px; position: relative; }
+.lines .ring { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chip { position: absolute; max-width: 230px; width: max-content; padding: 5px 9px; background: rgb(250 250 247 / .94); color: var(--ink); font-size: 13.5px; line-height: 1.35; border-radius: 2px; box-shadow: 0 0 0 1px rgba(20, 20, 20, .1); opacity: 0; transition: opacity .3s ease-out calc(.8s + var(--i) * .22s), transform .3s var(--ease) calc(.8s + var(--i) * .22s); --tx: 0; }
+.chip.toL { --tx: -100%; }
+.chip.above { transform: translate(var(--tx), calc(-100% - 6px)); }
+.chip.below { transform: translate(var(--tx), 14px); }
+.in .lines g { opacity: 1; }
+.in .lines .ln { stroke-dashoffset: 0; }
+.in .chip { opacity: 1; }
+.in .chip.above { transform: translate(var(--tx), calc(-100% - 10px)); }
+.in .chip.below { transform: translate(var(--tx), 10px); }
+html[data-motion="off"] .lines g, html[data-motion="off"] .lines .ln, html[data-motion="off"] .chip { transition: none; }
+/* side column: the steps list stays put while the stages pass; each stage's text sits below it */
+.steps-wrap { position: absolute; top: 0; bottom: 0; inset-inline-start: var(--side); width: 24vw; z-index: 3; pointer-events: none; }
+.steps { position: sticky; top: 20vh; pointer-events: auto; }
+.steps ol { display: flex; flex-direction: column; gap: 2px; position: relative; list-style: none; margin: 0; padding: 0; }
 .steps ol::before { content: ""; position: absolute; inset-inline-start: 5px; top: 18px; bottom: 18px; width: 1px; background: rgba(20, 20, 20, .22); }
 .steps button { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink-soft); font-size: 14px; position: relative; }
 .steps button::before { content: ""; flex: none; width: 11px; height: 11px; border-radius: 50%; background: rgb(var(--field)); border: 1px solid var(--stone); transition: background-color .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease); }
@@ -115,61 +119,39 @@ select.lang option { color: var(--ink); background: #fff; }
 .steps button[aria-current="step"]::before { background: var(--nori); border-color: var(--nori); box-shadow: 0 0 0 4px rgb(var(--field)), 0 0 0 5px rgba(46, 59, 42, .45); }
 .steps .n { font-variant-numeric: tabular-nums; font-size: 13px; }
 .steps button:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
-.texts { position: relative; min-height: 46vh; }
-.stxt { position: absolute; inset-inline-start: 0; top: 0; width: 100%; opacity: 0; transform: translateY(8px); visibility: hidden; transition: opacity .3s var(--ease), transform .3s var(--ease), visibility 0s .3s; }
-.stxt.on { opacity: 1; transform: none; visibility: visible; transition: opacity .3s var(--ease), transform .3s var(--ease); }
-.hl { display: block; font-family: var(--disp); font-weight: 500; font-size: clamp(34px, 3.3vw, 58px); line-height: 1.14; letter-spacing: var(--track); text-wrap: balance; }
+.seq-t { position: absolute; inset-inline-start: var(--side); top: calc(20vh + 112px + 7vh); width: 24vw; z-index: 2; }
+.seq-n, .seq h3, .seq-list { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.hl { display: block; margin: 0; font-family: var(--disp); font-weight: 500; font-size: clamp(34px, 3.3vw, 58px); line-height: 1.14; letter-spacing: var(--track); text-wrap: balance; }
 html[lang="ar"] .hl { font-weight: 400; line-height: 1.45; }
 html[lang="ru"] .hl { font-size: clamp(30px, 2.8vw, 50px); }
 .w { color: var(--stone); transition: color .28s ease-out; }
 .w.lit { color: var(--ink); }
 .cap { display: block; margin-top: 22px; font-size: 15.5px; line-height: 1.55; color: var(--ink-soft); max-width: 34ch; }
-.loader { position: absolute; inset-inline-start: var(--side); bottom: 4.5vh; width: 22vw; display: flex; align-items: center; gap: 14px; color: var(--ink-soft); font-size: 13px; font-variant-numeric: tabular-nums; transition: opacity .5s var(--ease); z-index: 3; }
-.loader.done { opacity: 0; }
-.ld-line { flex: 1; height: 1px; background: rgba(20, 20, 20, .16); position: relative; }
-.ld-line i { position: absolute; inset-block: 0; inset-inline-start: 0; width: 0; background: var(--nori); transition: width .15s linear; }
-.plist { display: none; }
-.stage:not(.ready) .side, .stage:not(.ready) .plist { visibility: hidden; }
-
 @media (max-aspect-ratio: 1/1) {
-  .poster { inset-inline-start: 0; top: 34%; width: 100vw; height: 64vw;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); }
-  .side { inset-inline: var(--side); top: 76px; bottom: auto; width: auto; justify-content: flex-start; gap: 12px; }
-  .steps ol { flex-direction: row; gap: 18px; }
-  .steps ol::before { inset-inline: 6px; top: 50%; bottom: auto; width: auto; height: 1px; }
-  .steps button { gap: 7px; font-size: 13px; min-height: 40px; background: rgb(var(--field)); padding-inline-end: 4px; }
-  .texts { min-height: 0; height: calc(clamp(29px, 8.4vw, 40px) * 2.36); }
+  .seq > li { height: auto; min-height: 0; display: flex; flex-direction: column; padding: 132px 0 56px; }
+  .seq > li[data-k="1"] { padding-top: 136px; }
+  .seq-t { display: contents; }
+  .seq-t .hl { order: 1; padding-inline: var(--side); }
+  .k-media { order: 2; position: relative; inset: auto; width: 100vw; height: auto; aspect-ratio: 720 / 460; margin-top: 14px; }
+  .k-v { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); }
+  .seq-t .cap { order: 3; margin: 12px var(--side) 0; max-width: none; font-size: 15.5px; line-height: 1.5; }
+  .seq-t h3 { order: 4; }
+  /* phone: the four ingredients as a list under the picture (the lines and labels need the wide frame) */
+  .callouts { display: none; }
+  .seq > li[data-k="2"] .cap { display: none; }
+  .seq-t .seq-list { order: 5; position: static !important; width: auto; height: auto; margin: 12px var(--side) 0; overflow: visible; clip: auto; white-space: normal; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; list-style: none; padding: 0; }
+  .seq-list li { position: relative; padding-inline-start: 16px; font-size: 14.5px; line-height: 1.35; color: var(--ink); }
+  .seq-list li::before { content: ""; position: absolute; inset-inline-start: 0; top: .45em; width: 7px; height: 7px; border-radius: 50%; background: var(--salmon); box-shadow: 0 0 0 1px var(--ink); }
   .hl { font-size: clamp(29px, 8.4vw, 40px); line-height: 1.15; }
   html[lang="ru"] .hl { font-size: clamp(23px, 6.4vw, 30px); }
   html[lang="ar"] .hl { line-height: 1.4; }
-  .cap { position: absolute; inset-inline: 0; top: var(--capY, 300px); margin: 0; font-size: 15.5px; line-height: 1.5; max-width: none; }
-  .loader { inset-inline: var(--side); width: auto; bottom: 3vh; }
-  .plist { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; position: absolute; inset-inline: var(--side); z-index: 2; }
-  .plist li { position: relative; padding-inline-start: 16px; font-size: 14.5px; line-height: 1.35; color: var(--ink); opacity: 0; transform: translateY(6px); transition: opacity .3s ease-out, transform .3s var(--ease); }
-  .plist li::before { content: ""; position: absolute; inset-inline-start: 0; top: .45em; width: 7px; height: 7px; border-radius: 50%; background: var(--salmon); box-shadow: 0 0 0 1px var(--ink); }
-  .plist li.on { opacity: 1; transform: none; }
-  .stxt[data-k="2"] .cap { display: none; }
+  /* the steps run in a row under the header */
+  .steps-wrap { inset-inline: 0; width: auto; }
+  .steps { top: 60px; padding: 8px var(--side); background: rgb(var(--field) / .94); margin-top: 60px; }
+  .steps ol { flex-direction: row; gap: 18px; }
+  .steps ol::before { inset-inline: 6px; top: 50%; bottom: auto; width: auto; height: 1px; }
+  .steps button { gap: 7px; font-size: 13px; min-height: 40px; background: rgb(var(--field)); padding-inline-end: 4px; }
 }
-
-/* reduced motion: the three stills as a sequence with their text */
-.seq { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.seq figure, .seq h3, .seq-list, .seq-n { display: none; }
-.seq h1, .seq h2 { font-size: inherit; }
-html[data-motion="off"] .film { height: auto; padding-top: 68px; background: var(--rice); }
-html[data-motion="off"] .stage { display: none; }
-html[data-motion="off"] .seq { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
-html[data-motion="off"] .seq li[data-k] { display: grid; grid-template-columns: 7fr 4fr; align-items: center; gap: 40px; padding: 56px var(--side); }
-html[data-motion="off"] .seq li[data-k="3"] { background: var(--stone-bg); }
-html[data-motion="off"] .seq figure, html[data-motion="off"] .seq h3, html[data-motion="off"] .seq-n { display: block; }
-html[data-motion="off"] .seq-list { display: grid; gap: 6px; margin-top: 10px; }
-html[data-motion="off"] .seq-list li { padding-inline-start: 16px; position: relative; font-size: 15px; }
-html[data-motion="off"] .seq-list li::before { content: ""; position: absolute; inset-inline-start: 0; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: var(--salmon); box-shadow: 0 0 0 1px var(--ink); }
-html[data-motion="off"] .seq h1, html[data-motion="off"] .seq h2 { font-family: var(--disp); font-weight: 500; font-size: clamp(30px, 3.2vw, 54px); line-height: 1.15; margin: 10px 0 14px; }
-html[data-motion="off"] .seq h3 { margin-top: 22px; font-size: 15px; color: var(--ink-soft); }
-html[data-motion="off"] .seq-n { font-size: 14px; color: var(--ink-soft); }
-html[data-motion="off"] .seq-t > p { color: var(--ink-soft); }
-html[data-motion="off"] .seq img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-@media (max-width: 900px) { html[data-motion="off"] .seq li[data-k] { grid-template-columns: 1fr; gap: 18px; padding: 36px 0; } html[data-motion="off"] .seq-t { padding-inline: var(--side); } }
 
 /* ---------- menu ---------- */
 .menu { padding-block: var(--rhythm); }
