@@ -310,3 +310,5 @@ html[lang="ar"] .dish h3 { font-weight: 400; }
 .hero-play:hover { background: #fff; }
 .hero-play:focus-visible { outline: 3px solid #111; outline-offset: 3px; box-shadow: 0 0 0 6px #fff; }
 .hero-play[hidden] { display: none; }
+/* near-white stages: multiply lets the clip's white field melt into the page, so no lighter box shows around the picture */
+.seq > li[data-k="1"] .k-v, .seq > li[data-k="2"] .k-v { mix-blend-mode: multiply; }
